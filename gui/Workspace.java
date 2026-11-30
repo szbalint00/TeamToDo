@@ -295,7 +295,7 @@ public class Workspace {
 				// DELETE ?
 				int row = tasksTable.getSelectedRow();
 				int tID = currTasksData.selectTask(row).getTaskID();
-				String title = "Delete Task (TASK: " + tID + ")";
+				String title = "Delete Task (TASK ID: " + tID + ")";
 				String message = "Would you like to delete this task? \nName:\n" + tasksTable.getValueAt(row,1) + "\nComment:\n" + tasksTable.getValueAt(row,2);
 				int choice = JOptionPane.showConfirmDialog(null, message, title, JOptionPane.YES_NO_OPTION);
 				if(choice == JOptionPane.YES_OPTION){
@@ -307,10 +307,28 @@ public class Workspace {
 					}
 				}
 			}
-			else if (e.getSource() == groupTable && e.getClickCount() == 1) {
+			else if (e.getSource() == groupTable) {
 				currGroupIDX = groupTable.getSelectedRow();
-				frame.setTitle("Team To-Do (" + dbName + ": " + data.selectGroup(currGroupIDX).getGroupName() + ")");
-				updateTasksTable();
+
+				if(e.getClickCount() == 1){
+					frame.setTitle("Team To-Do (" + dbName + ": " + data.selectGroup(currGroupIDX).getGroupName() + ")");
+					updateTasksTable();
+				}
+				else if(e.getClickCount() == 2){
+					Group currentGroup = data.selectGroup(currGroupIDX);
+					int gID = currentGroup.getGroupID();
+					String title = "Delete Group (GROUP ID: " + gID + ")";
+					String message = "Would you like to delete this group? \nName:\n" + currentGroup.getGroupName();
+					int choice = JOptionPane.showConfirmDialog(null, message, title, JOptionPane.YES_NO_OPTION);
+					if(choice == JOptionPane.YES_OPTION){
+						try {
+							dbmanager.deleteGroup(gID);
+							reloadDB();
+						} catch (SQLException sqlE) {
+							LOGGER.log(Level.SEVERE, "SQL Exception", sqlE);
+						}
+					}
+				}
         	}
 		}
 
