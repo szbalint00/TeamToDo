@@ -6,5 +6,8 @@
     "java.project.referencedLibraries": [
         "lib/**/*.jar",
         "*.jar"
-    ]
+    ],
+    "files.exclude": {
+    "bin": true
+    }
 }
