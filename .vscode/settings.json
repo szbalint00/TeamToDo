@@ -4,8 +4,7 @@
     ],
     "java.project.outputPath": "bin",
     "java.project.referencedLibraries": [
-        "lib/**/*.jar",
-        "*.jar"
+    "lib/**/*.jar"
     ],
     "files.exclude": {
     "bin": true

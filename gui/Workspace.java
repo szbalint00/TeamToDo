@@ -1,10 +1,12 @@
 package gui;
 
+import backend.AppConfig;
 import backend.DBManager;
 import backend.Group;
 import backend.GroupsData;
 import backend.Task;
 import backend.TasksData;
+import backend.JsonFileManager;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -12,11 +14,14 @@ import java.awt.Image;
 import java.awt.Toolkit;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
+
+import com.google.gson.*;
 
 public class Workspace {
 	private static final Logger LOGGER = Logger.getLogger(Workspace.class.getName());
@@ -49,6 +54,8 @@ public class Workspace {
 	private GroupsData data;
 	private TasksData currTasksData = null;
 	private int currGroupIDX;
+
+	private final JsonFileManager jsonService = new JsonFileManager();
 	
 	
 	public Workspace(String dbName) {
@@ -65,6 +72,24 @@ public class Workspace {
 		
 		frame.setJMenuBar(menubar);
 		frame.add(splitPane, BorderLayout.CENTER);
+	}
+
+	public Workspace(String dbName, int initialGroupId) {
+		currGroupIDX = -1;
+		this.dbName = dbName;
+		dbmanager = new DBManager(dbName);
+		centerRenderer = new DefaultTableCellRenderer();
+
+		initFrame();
+		initMenu();
+		initSplit();
+		initGroups();
+		selectGroupById(initialGroupId);
+		initTasks();
+
+		frame.setJMenuBar(menubar);
+		frame.add(splitPane, BorderLayout.CENTER);
+		saveCurrentSession();
 	}
 	
 	private void initFrame() {
@@ -313,6 +338,7 @@ public class Workspace {
 				if(e.getClickCount() == 1){
 					frame.setTitle("Team To-Do (" + dbName + ": " + data.selectGroup(currGroupIDX).getGroupName() + ")");
 					updateTasksTable();
+					saveCurrentSession();
 				}
 				else if(e.getClickCount() == 2){
 					Group currentGroup = data.selectGroup(currGroupIDX);
@@ -340,5 +366,30 @@ public class Workspace {
         public void mouseEntered(MouseEvent e) { /* Don't need */}
         @Override
         public void mouseExited(MouseEvent e) { /* Don't need */}
+	}
+
+	private void selectGroupById(int groupId) {
+		if (groupId == -1) {
+			return;
+		}
+		for (int i = 0; i < data.getRowCount(); i++) {
+			if (data.selectGroup(i).getGroupID() == groupId) {
+				currGroupIDX = i;
+				groupTable.setRowSelectionInterval(i, i);
+				frame.setTitle("Team To-Do (" + dbName + ": " + data.selectGroup(i).getGroupName() + ")");
+				break;
+			}
+		}
+	}
+
+	private void saveCurrentSession() {
+		int groupId = (currGroupIDX >= 0 && currGroupIDX < data.getRowCount())
+				? data.selectGroup(currGroupIDX).getGroupID()
+				: -1;
+		try {
+			jsonService.saveConfig(new AppConfig(dbName, groupId));
+		} catch (IOException e) {
+			LOGGER.log(Level.WARNING, "IOException ", e);
+		}
 	}
 }
