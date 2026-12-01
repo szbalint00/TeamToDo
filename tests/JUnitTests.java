@@ -12,11 +12,15 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import backend.AppConfig;
 import backend.DBManager;
 import backend.Group;
 import backend.GroupsData;
+import backend.JsonFileManager;
 import backend.Task;
 import backend.TasksData;
+
+import com.google.gson.*;
 
 public class JUnitTests {
 
@@ -193,5 +197,23 @@ public class JUnitTests {
 
 		List<Task> updatedTasks = dbManager.getTasks(group.getGroupID());
 		assertTrue(updatedTasks.get(0).getIsDone());
+	}
+
+	@Test
+	public void testJsonSessionConfigSaveAndLoad() throws IOException {
+		String tempConfig = "test_config.json";
+		JsonFileManager jsonService = new JsonFileManager();
+		AppConfig config = new AppConfig("test_db", 42);
+
+		try {
+			jsonService.saveConfig(config, tempConfig);
+			AppConfig loaded = jsonService.loadConfig(tempConfig);
+
+			assertNotNull(loaded);
+			assertEquals("test_db", loaded.getLastDbName());
+			assertEquals(42, loaded.getLastGroupId());
+		} finally {
+			Files.deleteIfExists(Paths.get(tempConfig));
+		}
 	}
 }
